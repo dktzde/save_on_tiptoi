@@ -160,7 +160,8 @@ if (Test-Path -LiteralPath $LogFile) {
     $bytes = [IO.File]::ReadAllBytes($LogFile)
     $feld = { param($ab) if ($bytes.Length -le $ab) { return '' }
         $ende = [Math]::Min($ab + 16, $bytes.Length) - 1
-        [Text.Encoding]::ASCII.GetString([byte[]]$bytes[$ab..$ende]) -replace '[^\x20-\x7E]', '' }
+        # Feld endet am ersten Füllbyte (00 oder FF); Latin1, weil ASCII aus FF ein ? macht
+        [Text.Encoding]::GetEncoding(28591).GetString([byte[]]$bytes[$ab..$ende]) -replace '(?s)[^\x20-\x7E].*$', '' }
     $LogSerial = & $feld 0
     $LogLang = & $feld 32
 }
